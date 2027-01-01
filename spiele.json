@@ -8,6 +8,10 @@
   {
     "name": "Schwertkampfspiel",
     "beschreibung": "3D-Schwertkampf, allein oder im Koop: Die Maus führt die Klinge.",
+    "downloads": [
+      { "text": "Windows", "pfad": "https://github.com/vondano/schwertkampf/releases/latest/download/schwertspiel-windows.zip" },
+      { "text": "Linux", "pfad": "https://github.com/vondano/schwertkampf/releases/latest/download/schwertspiel-linux.tar.gz" }
+    ],
     "bild": "vorschau/schwertkampf.svg"
   },
   {

@@ -18,6 +18,8 @@ h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 8px;letter-spacing:
 .text{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
 h2{font-size:1.25rem;line-height:1.25;margin:0 0 6px}
 .text p:not(.bald){margin:0 0 18px;color:var(--mute);font-size:1rem;flex:1}
+.text p.laden{margin:0 0 8px;flex:none}
+.laden+.knoepfe .k{justify-content:center}
 .knoepfe{display:flex;gap:10px}
 .k{font-family:inherit;font-size:1rem;font-weight:600;line-height:1;min-height:46px;padding:0 18px;border-radius:9px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .k.haupt{background:var(--acc);color:var(--accInk);flex:1}
@@ -49,7 +51,7 @@ dialog .k{border-color:#5b35a8;color:#5b35a8}
 
 <script src="assets/qrcode.js"></script>
 <script>
-// Neues Spiel eintragen: nur spiele.json ergänzen. Ohne "pfad" zeigt die Karte "Noch nicht hochgeladen".
+// Neues Spiel eintragen: nur spiele.json ergänzen. Spiele zum Herunterladen haben "downloads" statt "pfad". Ohne beides zeigt die Karte "Noch nicht hochgeladen".
 const el = (tag, klasse, text) => {
   const e = document.createElement(tag);
   if (klasse) e.className = klasse;
@@ -79,6 +81,16 @@ function karte(app) {
   const text = el('div', 'text'), knoepfe = el('div', 'knoepfe');
   text.append(el('h2', '', app.name), el('p', '', app.beschreibung));
   li.append(text);
+  if (app.downloads) {
+    for (const d of app.downloads) {
+      const laden = el('a', 'k haupt', d.text);
+      laden.href = d.pfad;
+      laden.setAttribute('aria-label', app.name + ' für ' + d.text + ' herunterladen');
+      knoepfe.append(laden);
+    }
+    text.append(el('p', 'laden', 'Herunterladen für:'), knoepfe);
+    return li;
+  }
   if (!app.pfad) {
     text.append(el('p', 'bald', 'Noch nicht hochgeladen'));
     return li;
