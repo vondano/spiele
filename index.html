@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiele</title>
+<style>
+:root{color-scheme:light dark;--bg:#eeeaf6;--card:#fff;--ink:#241a3a;--mute:#5e5378;--line:#d3cbe3;--acc:#5b35a8;--accInk:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171124;--card:#231a36;--ink:#efeaf8;--mute:#b5a9cf;--line:#403458;--acc:#bda2ff;--accInk:#21104a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,32px)}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.intro{color:var(--mute);margin:0 0 32px}
+#liste{list-style:none;margin:0;padding:0;display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.app{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.app img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--line)}
+.text{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+h2{font-size:1.25rem;line-height:1.25;margin:0 0 6px}
+.text p:not(.bald){margin:0 0 18px;color:var(--mute);font-size:1rem;flex:1}
+.knoepfe{display:flex;gap:10px}
+.k{font-family:inherit;font-size:1rem;font-weight:600;line-height:1;min-height:46px;padding:0 18px;border-radius:9px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.k.haupt{background:var(--acc);color:var(--accInk);flex:1}
+.k:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+dialog{border:0;border-radius:16px;padding:24px;background:#fff;color:#14242f;text-align:center;width:min(92vw,560px);max-height:96vh}
+dialog::backdrop{background:rgba(8,20,28,.72)}
+dialog h2{font-size:1.4rem;margin-bottom:12px}
+#qr svg{display:block;width:min(100%,62vh);height:auto;margin:0 auto}
+#adresse{overflow-wrap:anywhere;color:#4d6371;margin:12px 0 18px;font-size:1rem}
+dialog .k{border-color:#5b35a8;color:#5b35a8}
+.bald{margin:0;min-height:46px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:9px;color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Spiele</h1>
+  <p class="intro" id="intro">Spiel antippen oder QR-Code zum Scannen anzeigen.</p>
+  <ul id="liste"></ul>
+  <noscript>Bitte JavaScript einschalten, um die Spiele zu sehen.</noscript>
+</main>
+
+<dialog id="fenster" aria-labelledby="qrName">
+  <h2 id="qrName"></h2>
+  <div id="qr"></div>
+  <p id="adresse"></p>
+  <form method="dialog"><button class="k">Schließen</button></form>
+</dialog>
+
+<script src="assets/qrcode.js"></script>
+<script>
+// Neues Spiel eintragen: nur spiele.json ergänzen. Ohne "pfad" zeigt die Karte "Noch nicht hochgeladen".
+const el = (tag, klasse, text) => {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text) e.textContent = text;
+  return e;
+};
+const fenster = document.getElementById('fenster');
+
+function zeigeQr(app, adresse) {
+  const qr = qrcode(0, 'M');
+  qr.addData(adresse);
+  qr.make();
+  document.getElementById('qrName').textContent = app.name;
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 32, scalable: true });
+  document.getElementById('adresse').textContent = adresse;
+  fenster.showModal();
+}
+fenster.addEventListener('click', e => { if (e.target === fenster) fenster.close(); });
+
+function karte(app) {
+  const li = el('li', 'app');
+  if (app.bild) {
+    const bild = el('img');
+    bild.src = app.bild; bild.alt = ''; bild.loading = 'lazy';
+    li.append(bild);
+  }
+  const text = el('div', 'text'), knoepfe = el('div', 'knoepfe');
+  text.append(el('h2', '', app.name), el('p', '', app.beschreibung));
+  li.append(text);
+  if (!app.pfad) {
+    text.append(el('p', 'bald', 'Noch nicht hochgeladen'));
+    return li;
+  }
+  const adresse = new URL(app.pfad, location.origin + location.pathname).href;
+  const auf = el('a', 'k haupt', 'Spielen');
+  auf.href = app.pfad;
+  auf.setAttribute('aria-label', app.name + ' spielen');
+  const qr = el('button', 'k', 'QR-Code');
+  qr.type = 'button';
+  qr.setAttribute('aria-label', 'QR-Code für ' + app.name);
+  qr.onclick = () => zeigeQr(app, adresse);
+  knoepfe.append(auf, qr);
+  text.append(knoepfe);
+  return li;
+}
+
+fetch('spiele.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(apps => document.getElementById('liste').append(...apps.map(karte)))
+  .catch(() => { document.getElementById('intro').textContent = 'Die Spieleliste konnte nicht geladen werden. Bitte die Seite neu laden.'; });
+</script>
+</body>
+</html>

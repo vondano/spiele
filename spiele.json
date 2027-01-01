@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Mein Haus im Sonnenland",
+    "beschreibung": "Ein 3D-Bauspiel für Kinder: Material sammeln und aus einem kleinen Haus ein riesiges Schloss bauen.",
+    "pfad": "/sonnenland/",
+    "bild": "vorschau/sonnenland.jpg"
+  },
+  {
+    "name": "Schwertkampfspiel",
+    "beschreibung": "3D-Schwertkampf, allein oder im Koop: Die Maus führt die Klinge.",
+    "bild": "vorschau/schwertkampf.svg"
+  },
+  {
+    "name": "Koop-TD",
+    "beschreibung": "Tower-Defense, bei dem alle gemeinsam gegen die Wellen bauen.",
+    "bild": "vorschau/koop-td.svg"
+  }
+]
